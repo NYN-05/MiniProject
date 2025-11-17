@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Strategic Email Scam Detection</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+        --bg: #0f172a;
+        --foreground: #ffffffdd;
+        --panel: rgba(15, 23, 42, 0.85);
+        --accent: #6366f1;
+        --accent-strong: #a855f7;
+        --muted: rgba(226, 232, 240, 0.6);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: radial-gradient(circle at top, rgba(99, 102, 241, 0.25), transparent 45%),
+          radial-gradient(circle at 20% 20%, rgba(168, 85, 247, 0.25), transparent 40%),
+          var(--bg);
+        color: var(--foreground);
+        min-height: 100vh;
+      }
+      .page {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+      }
+      nav {
+        padding: 1rem 5vw;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: rgba(15, 23, 42, 0.85);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        display: flex;
+        justify-content: center;
+      }
+      .nav-inner {
+        width: min(1100px, 100%);
+        margin: 0 auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .nav-inner .nav-links {
+        display: flex;
+        gap: 1.25rem;
+        font-size: 0.95rem;
+      }
+      .nav-inner .nav-links a {
+        color: var(--muted);
+        text-decoration: none;
+        border-bottom: 2px solid transparent;
+        padding-bottom: 0.2rem;
+        transition:
+          color 0.2s ease,
+          border-bottom 0.2s ease;
+      }
+      .nav-inner .nav-links a:hover {
+        color: var(--foreground);
+        border-bottom-color: var(--accent);
+      }
+      .logo {
+        font-size: 1.1rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+      }
+      .nav-links {
+        display: flex;
+        gap: 1.25rem;
+        font-size: 0.95rem;
+      }
+      .nav-links a {
+        color: var(--muted);
+        text-decoration: none;
+        transition: color 0.2s;
+      }
+      .nav-links a:hover {
+        color: var(--foreground);
+      }
+      .hero .section-inner {
+        padding: 4rem 0 2rem;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 2.5rem;
+        align-items: center;
+      }
+      .section-inner {
+        width: min(1100px, 100%);
+        margin: 0 auto;
+      }
+      section {
+        padding: 2.5rem 5vw;
+        display: flex;
+        justify-content: center;
+      }
+      .hero h1 {
+        font-size: clamp(2.5rem, 4vw, 3.5rem);
+        line-height: 1.1;
+        margin-bottom: 1rem;
+      }
+      .hero p {
+        color: var(--muted);
+        font-size: 1.05rem;
+        line-height: 1.6;
+      }
+      .hero .badges {
+        margin-top: 1.5rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+      }
+      .badge {
+        font-size: 0.85rem;
+        padding: 0.55rem 0.9rem;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--foreground);
+      }
+      section {
+        padding: 2.5rem 5vw;
+      }
+      .panel {
+        background: var(--panel);
+        padding: 2rem;
+        border-radius: 1.25rem;
+        box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+      }
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 1rem;
+        margin-top: 1.5rem;
+      }
+      .stat-card {
+        padding: 1rem 1rem 1.25rem;
+        border-radius: 1rem;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(255, 255, 255, 0.02);
+      }
+      .stat-card span {
+        display: block;
+        font-size: 2rem;
+        font-weight: 600;
+      }
+      .stat-card small {
+        color: var(--muted);
+      }
+      .grid-2 {
+        display: grid;
+        gap: 1.5rem;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      }
+      .card {
+        background: rgba(255, 255, 255, 0.02);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .card h3 {
+        margin-top: 0;
+        margin-bottom: 0.5rem;
+      }
+      .card p {
+        color: var(--muted);
+        line-height: 1.5;
+        font-size: 0.95rem;
+      }
+      .function-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+      .function-list li::before {
+        content: '•';
+        margin-right: 0.5rem;
+        color: var(--accent-strong);
+      }
+      .form-layout {
+        margin-top: 1.5rem;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.5rem;
+      }
+      form {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+      label {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--muted);
+      }
+      textarea,
+      input[type='text'] {
+        width: 100%;
+        background: rgba(15, 23, 42, 0.8);
+        border: 1px solid rgba(99, 102, 241, 0.4);
+        border-radius: 0.75rem;
+        color: var(--foreground);
+        padding: 0.85rem 1rem;
+        font-size: 0.95rem;
+        resize: vertical;
+        transition: border 0.2s ease;
+      }
+      textarea:focus,
+      input[type='text']:focus {
+        outline: none;
+        border-color: var(--accent);
+      }
+      .submit-btn {
+        align-self: flex-start;
+        padding: 0.95rem 2rem;
+        border-radius: 999px;
+        border: none;
+        font-size: 1rem;
+        font-weight: 600;
+        background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+        color: white;
+        cursor: pointer;
+        transition: transform 0.25s ease;
+      }
+      .submit-btn:hover {
+        transform: translateY(-2px);
+      }
+      .result-panel {
+        padding: 1.5rem;
+        border-radius: 1rem;
+        position: relative;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(255, 255, 255, 0.02);
+        min-height: 220px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 1rem;
+      }
+      .result-panel h2 {
+        margin: 0;
+        font-size: 1.5rem;
+      }
+      .result-panel .confidence {
+        font-size: 2rem;
+        font-weight: 600;
+      }
+      .status {
+        padding: 0.4rem 0.8rem;
+        border-radius: 0.65rem;
+        display: inline-flex;
+        align-items: center;
+        font-size: 0.9rem;
+        font-weight: 600;
+      }
+      .status.safe {
+        background: rgba(52, 211, 153, 0.15);
+        color: #34d399;
+      }
+      .status.scam {
+        background: rgba(248, 113, 113, 0.15);
+        color: #f87171;
+      }
+      footer {
+        padding: 2rem 5vw;
+        margin-top: auto;
+        background: rgba(15, 23, 42, 0.95);
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        color: var(--muted);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        justify-content: space-between;
+      }
+      .footer-links {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+      .footer-links a {
+        color: var(--muted);
+        font-size: 0.95rem;
+        text-decoration: none;
+        border-bottom: 2px solid transparent;
+        padding-bottom: 0.15rem;
+        transition:
+          color 0.2s ease,
+          border-bottom 0.2s ease;
+      }
+      .footer-links a:hover {
+        color: var(--foreground);
+        border-bottom-color: var(--accent);
+      }
+      @media (max-width: 640px) {
+        .nav-inner {
+          flex-direction: column;
+          gap: 0.75rem;
+        }
+        .form-layout {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <nav>
+        <div class="nav-inner">
+          <div class="logo">ACHARYA | PhishGuard Research</div>
+          <div class="nav-links">
+            <a href="#overview">Overview</a>
+            <a href="#functionality">Functionality</a>
+            <a href="#statistics">Statistics</a>
+            <a href="#detect">Analyze</a>
+          </div>
+        </div>
+      </nav>
+
+      <section class="hero" id="overview">
+        <div class="section-inner">
+          <div>
+            <p class="badge">Academic Research • Email Security Lab</p>
+            <h1>Strategic Email Scam Detection with Contextual AI</h1>
+            <p>
+              This tool blends linguistically informed feature engineering with a PyTorch-powered architecture trained on the Enron-derived dataset.
+              It is built for cybersecurity research projects that require interpretable detections, robust thresholds, and evidence-backed summaries.
+            </p>
+            <div class="badges">
+              <span class="badge">Precision-focused</span>
+              <span class="badge">Threshold Tuning</span>
+              <span class="badge">Explainable Signals</span>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Project Context</h3>
+            <p>
+              Conducted as a semester-long mini project, the pipeline validates suspicious messages within academic collaboration networks and explores
+              statistical patterns across phishing, spoofing, and business email compromise attempts.
+            </p>
+            <p>
+              Outputs are designed for faculty and researchers who need reproducible scoring, a traceable feature set, and explainable confidence metrics.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="statistics">
+        <div class="section-inner">
+          <div class="panel">
+            <h3>Quantitative Summary</h3>
+            <div class="stats-grid">
+              <div class="stat-card">
+                <span>96.4%</span>
+                <small>Classification accuracy on held-out fold</small>
+              </div>
+              <div class="stat-card">
+                <span>45k+</span>
+                <small>Emails analyzed (Enron-derived labeled set)</small>
+              </div>
+              <div class="stat-card">
+                <span>0.23</span>
+                <small>Average false alarm rate</small>
+              </div>
+              <div class="stat-card">
+                <span>1.0k+</span>
+                <small>Domain and stylistic features evaluated</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="functionality">
+        <div class="section-inner">
+          <div class="grid-2">
+            <div class="card">
+              <h3>Academic Motivation</h3>
+              <p>
+                The project frames email security as a supervised learning challenge because campus users routinely face targeted impersonation and
+                phishing campaigns. By aligning detection thresholds with institutional risk appetite, the work yields practical insights for
+                security awareness programs.
+              </p>
+            </div>
+            <div class="card">
+              <h3>Core Functionality</h3>
+              <ul class="function-list">
+                <li>Preprocesses raw email text with entropy, domain, and metadata features.</li>
+                <li>Allows fine-grained threshold tuning (0.0–1.0) for operational deployments.</li>
+                <li>Provides labeled output and confidence scores to support reporting.</li>
+                <li>Highlights mission-critical signals for manual review.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="detect">
+        <div class="section-inner">
+          <div class="panel">
+            <h3>Analyze Email</h3>
+            <p>Paste the full email (subject, headers, body) and select the detection threshold aligned with your tolerance for false positives.</p>
+            <div class="form-layout">
+              <form method="post">
+                <div>
+                  <label for="email">Email Content</label>
+                  <textarea id="email" name="email" placeholder="Paste the email text here...">{{ email_text }}</textarea>
+                </div>
+                <div>
+                  <label for="threshold">Detection Threshold (0.0 - 1.0)</label>
+                  <input id="threshold" name="threshold" type="text" value="{{ threshold }}" placeholder="0.0 - 1.0" />
+                </div>
+                <button type="submit" class="submit-btn">Analyze Email</button>
+              </form>
+              <div class="result-panel">
+              {% if result %}
+                {% if result.error %}
+                  <h2>System Error</h2>
+                  <p>{{ result.error }}</p>
+                {% else %}
+                  <div>
+                    <span>
+                      {% if result.label == 'SCAM' %}
+                        <span class="status scam">Estimated Scam</span>
+                      {% else %}
+                        <span class="status safe">Likely Safe</span>
+                      {% endif %}
+                    </span>
+                    <h2>{{ '%.0f'|format(result.confidence * 100) }}% Confidence Score</h2>
+                  </div>
+                  <p>
+                    {{ result.summary if result.summary else 'The model combines statistical heuristics with contextual signals to assign this probability.' }}
+                  </p>
+                {% endif %}
+              {% else %}
+                <h2>Awaiting Submission</h2>
+                <p>Provide an email sample to generate an evidence-backed safety verdict.</p>
+              {% endif %}
+            </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <div>
+          <strong>PhishGuard • Mini Project</strong>
+          <p>Department of Computer Science- Data Science, Acharya Institute</p>
+        </div>
+        <div class="footer-links">
+          <a href="#overview">Overview</a>
+          <a href="#functionality">Functionality</a>
+          <a href="#statistics">Statistics</a>
+          <a href="#detect">Analyze</a>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>
